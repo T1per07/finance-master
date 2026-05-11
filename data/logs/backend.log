@@ -1,0 +1,280 @@
+2026-05-09 23:49:02,412 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-09 23:49:08,207 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-09 23:49:08,220 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,220 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,221 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,221 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,223 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,224 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,224 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,225 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,225 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,225 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,226 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-09 23:49:08,229 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-09 23:49:08,230 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-09 23:49:08,230 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-09 23:49:08,231 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-09 23:49:08,231 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-09 23:49:08,231 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-09 23:49:08,232 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-09 23:49:08,233 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-09 23:49:08,233 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-09 23:49:08,234 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-09 23:49:08,234 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-09 23:49:08,234 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-09 23:49:08,234 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-09 23:49:08,235 [app.main] INFO: 财智通后端服务已启动
+2026-05-09 23:49:08,238 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-09 23:49:08,238 [app.main] INFO: 财智通后端服务已停止
+2026-05-09 23:49:08,239 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:05:15,298 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:05:20,243 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:05:20,366 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,367 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,368 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,368 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,369 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,369 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,370 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,370 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,370 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,371 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,371 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:05:20,373 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:05:20,373 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:05:20,374 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:05:20,374 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:05:20,374 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:05:20,375 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:05:20,375 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:05:20,375 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:05:20,375 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:05:20,375 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:05:20,376 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:05:20,376 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:05:20,376 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:05:20,376 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:05:20,379 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-10 20:05:20,379 [app.main] INFO: 财智通后端服务已停止
+2026-05-10 20:05:20,380 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:29:51,526 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:29:55,560 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:29:55,572 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,573 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,574 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,574 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,575 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,575 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,576 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,576 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,577 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,577 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,577 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:29:55,579 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:29:55,579 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:29:55,580 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:29:55,580 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:29:55,580 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:29:55,580 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:29:55,581 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:29:55,581 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:29:55,581 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:29:55,581 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:29:55,582 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:29:55,582 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:29:55,582 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:29:55,582 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:29:55,584 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-10 20:29:55,585 [app.main] INFO: 财智通后端服务已停止
+2026-05-10 20:29:55,585 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:33:54,914 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:33:58,927 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:33:58,938 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,938 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,939 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,939 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,939 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,940 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,940 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,940 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,941 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,941 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,941 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:33:58,943 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:33:58,943 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:33:58,944 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:33:58,944 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:33:58,944 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:33:58,944 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:33:58,944 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:33:58,945 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:33:58,945 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:33:58,945 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:33:58,946 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:33:58,946 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:33:58,946 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:33:58,946 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:33:58,948 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-10 20:33:58,949 [app.main] INFO: 财智通后端服务已停止
+2026-05-10 20:33:58,949 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:35:18,728 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:35:22,807 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:35:22,819 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,819 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,819 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,820 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,820 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,820 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,820 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,821 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,821 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,821 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,822 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:35:22,823 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:35:22,824 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:35:22,824 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:35:22,824 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:35:22,824 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:35:22,824 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:35:22,825 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:35:22,825 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:35:22,825 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:35:22,825 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:35:22,826 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:35:22,826 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:35:22,826 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:35:22,826 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:35:22,828 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-10 20:35:22,828 [app.main] INFO: 财智通后端服务已停止
+2026-05-10 20:35:22,829 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:43:27,746 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:43:32,110 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:43:32,124 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,125 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,125 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,126 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,126 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,126 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,127 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,127 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,128 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,128 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,128 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:43:32,130 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:43:32,131 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:43:32,131 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:43:32,131 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:43:32,132 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:43:32,132 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:43:32,132 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:43:32,132 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:43:32,133 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:43:32,133 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:43:32,133 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:43:32,133 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:43:32,134 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:43:32,134 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:43:32,136 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-10 20:43:32,136 [app.main] INFO: 财智通后端服务已停止
+2026-05-10 20:43:32,137 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:44:02,556 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:44:06,768 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:44:06,783 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,793 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,793 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,794 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,794 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,795 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,795 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,796 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,796 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,796 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,797 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:44:06,799 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:44:06,799 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:44:06,800 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:44:06,800 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:44:06,800 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:44:06,800 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:44:06,801 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:44:06,801 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:44:06,801 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:44:06,801 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:44:06,802 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:44:06,802 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:44:06,802 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:44:06,802 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:44:06,805 [app.services.scheduler] INFO: 任务调度器已停止
+2026-05-10 20:44:06,805 [app.main] INFO: 财智通后端服务已停止
+2026-05-10 20:44:06,805 [apscheduler.scheduler] INFO: Scheduler has been shut down
+2026-05-10 20:45:00,270 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:45:04,503 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:45:04,517 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,518 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,519 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,519 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,520 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,520 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,520 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,521 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,521 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,521 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,522 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:45:04,524 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:45:04,524 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:45:04,524 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:45:04,525 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:45:04,525 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:45:04,525 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:45:04,526 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:45:04,526 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:45:04,526 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:45:04,527 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:45:04,527 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:45:04,527 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:45:04,528 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:45:04,529 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:46:18,602 [__main__] INFO: 后端启动，日志文件: E:\finance-master\data\logs\backend.log
+2026-05-10 20:46:22,825 [app.main] INFO: 静态文件服务已启用: E:\finance-master\backend\app\..\..\frontend\dist
+2026-05-10 20:46:22,837 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,838 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,838 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,838 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,839 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,839 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,839 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,840 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,840 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,840 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,841 [apscheduler.scheduler] INFO: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-05-10 20:46:22,842 [apscheduler.scheduler] INFO: Added job "每日数据采集" to job store "default"
+2026-05-10 20:46:22,843 [apscheduler.scheduler] INFO: Added job "每小时预警检查" to job store "default"
+2026-05-10 20:46:22,843 [apscheduler.scheduler] INFO: Added job "每周报告生成" to job store "default"
+2026-05-10 20:46:22,843 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 盘前简报" to job store "default"
+2026-05-10 20:46:22,843 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 开盘监控" to job store "default"
+2026-05-10 20:46:22,843 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 早盘小结" to job store "default"
+2026-05-10 20:46:22,844 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 午盘分析" to job store "default"
+2026-05-10 20:46:22,844 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 收盘分析" to job store "default"
+2026-05-10 20:46:22,844 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 龙虎榜分析" to job store "default"
+2026-05-10 20:46:22,844 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 晚间报告" to job store "default"
+2026-05-10 20:46:22,844 [apscheduler.scheduler] INFO: Added job "[AI基金经理] 周度报告" to job store "default"
+2026-05-10 20:46:22,844 [apscheduler.scheduler] INFO: Scheduler started
+2026-05-10 20:46:22,845 [app.services.scheduler] INFO: 任务调度器已启动
+2026-05-10 20:46:22,845 [app.main] INFO: 财智通后端服务已启动
+2026-05-10 20:46:43,638 [app.api.market] INFO: 股票列表缓存已刷新: 5512 只
+2026-05-10 20:46:43,639 [app.main] INFO: 预加载股票列表缓存: 5512 只
+2026-05-10 20:46:56,385 [app.api.dragontiger] WARNING: 龙虎榜获取失败: stock_lhb_detail_em() got an unexpected keyword argument 'date'
+2026-05-10 20:52:42,668 [app.services.fund_manager.intelligence] ERROR: 国际市场联动分析失败: 'list' object has no attribute 'get'
+2026-05-10 20:52:47,344 [app.api.market] INFO: 股票列表缓存已刷新: 5512 只
+2026-05-10 20:52:47,365 [app.services.fund_manager.intelligence] INFO: 市场异动扫描完成: 涨停134 跌停0
+2026-05-10 20:53:19,429 [app.services.fund_manager.intelligence] INFO: 宏观数据追踪完成: 物价温和，经济收缩
+2026-05-10 21:10:59,131 [app.api.dragontiger] WARNING: 龙虎榜获取失败: stock_lhb_detail_em() got an unexpected keyword argument 'date'
+2026-05-10 21:11:21,965 [app.api.market] INFO: 股票列表缓存已刷新: 5512 只
+2026-05-10 21:12:31,045 [app.services.fund_manager.intelligence] INFO: 市场异动扫描完成: 涨停61 跌停2
+2026-05-10 21:12:32,401 [app.services.fund_manager.intelligence] ERROR: 国际市场联动分析失败: 'list' object has no attribute 'get'
+2026-05-10 21:13:04,530 [app.services.fund_manager.intelligence] INFO: 宏观数据追踪完成: 物价温和，经济收缩
+2026-05-10 21:46:22,853 [apscheduler.executors.default] INFO: Running job "每小时预警检查 (trigger: interval[1:00:00], next run at: 2026-05-10 22:46:22 CST)" (scheduled at 2026-05-10 21:46:22.838022+08:00)
+2026-05-10 21:46:22,854 [apscheduler.executors.default] INFO: Job "每小时预警检查 (trigger: interval[1:00:00], next run at: 2026-05-10 22:46:22 CST)" executed successfully
+2026-05-10 22:46:22,846 [apscheduler.executors.default] INFO: Running job "每小时预警检查 (trigger: interval[1:00:00], next run at: 2026-05-10 23:46:22 CST)" (scheduled at 2026-05-10 22:46:22.838022+08:00)
+2026-05-10 22:46:22,847 [apscheduler.executors.default] INFO: Job "每小时预警检查 (trigger: interval[1:00:00], next run at: 2026-05-10 23:46:22 CST)" executed successfully
