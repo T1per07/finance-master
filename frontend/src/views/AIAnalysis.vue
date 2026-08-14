@@ -390,8 +390,12 @@ const runQuickAnalysis = async () => {
         技术信号: analysisData.technical?.signal,
       } : null
     })
-    analysisResult.value = res
-    ElMessage.success("AI分析完成（基于实时数据）")
+    analysisResult.value = res.data
+    if (res.data?.error) {
+      ElMessage.warning(res.data.summary || res.data.error)
+    } else {
+      ElMessage.success("AI分析完成（基于实时数据）")
+    }
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.detail || "分析失败")
   } finally { analyzing.value = false }
@@ -436,8 +440,12 @@ const runPortfolioAnalysis = async () => {
 
     // 发送给AI生成报告
     const res = await aiApi.report(portfolio, "weekly")
-    reportResult.value = res
-    ElMessage.success("持仓分析完成")
+    reportResult.value = res.data
+    if (res.data?.error) {
+      ElMessage.warning(res.data.summary || res.data.error)
+    } else {
+      ElMessage.success("持仓分析完成")
+    }
   } catch (e: any) {
     ElMessage.error("报告生成失败")
   } finally { reportGenerating.value = false }

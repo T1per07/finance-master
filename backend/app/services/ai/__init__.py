@@ -17,6 +17,30 @@ DEEPSEEK_MODEL = "deepseek-chat"
 DEEPSEEK_REASONER_MODEL = "deepseek-reasoner"
 REQUEST_TIMEOUT = 120  # 秒
 
+# API key 持久化文件（重启后自动恢复，避免每次重启都要重新配置）
+KEY_FILE = BASE_DIR / "data" / "ai_key.txt"
+
+
+def _load_persisted_key() -> str:
+    """从持久化文件加载 API key"""
+    try:
+        if KEY_FILE.is_file():
+            key = KEY_FILE.read_text(encoding="utf-8").strip()
+            if key:
+                return key
+    except Exception as e:
+        logger.warning(f"读取持久化 key 失败: {e}")
+    return ""
+
+
+def _persist_key(key: str):
+    """持久化 API key 到本地文件"""
+    try:
+        KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        KEY_FILE.write_text(key, encoding="utf-8")
+    except Exception as e:
+        logger.warning(f"持久化 key 失败: {e}")
+
 SYSTEM_PROMPT = """你是财智通AI —— 一位资深金融投资顾问，服务于高净值个人投资者和机构客户。
 
 你的专业领域覆盖：
@@ -48,12 +72,13 @@ class DeepSeekAIService:
 
     def __init__(self, api_key: Optional[str] = None):
         self._client: Optional[AsyncOpenAI] = None
-        # 优先使用传入 key，其次环境变量（解决重启丢失问题）
-        self._api_key = api_key or os.getenv("DEEPSEEK_API_KEY", "")
+        # 优先级：传入 key > 环境变量 > 持久化文件
+        self._api_key = api_key or os.getenv("DEEPSEEK_API_KEY", "") or _load_persisted_key()
         self._model = os.getenv("DEEPSEEK_MODEL", DEEPSEEK_MODEL)
         self._available = bool(self._api_key)
         if self._available:
             self._client = self._build_client()
+            logger.info(f"AI 服务已就绪（key 来源: {'环境变量' if os.getenv('DEEPSEEK_API_KEY') else ('持久化文件' if not api_key else '参数')}）")
 
     def _build_client(self) -> AsyncOpenAI:
         return AsyncOpenAI(
@@ -64,10 +89,11 @@ class DeepSeekAIService:
         )
 
     def configure(self, api_key: str):
-        """动态配置API密钥"""
+        """动态配置API密钥（同时持久化，重启后自动恢复）"""
         self._api_key = api_key
         self._client = self._build_client()
         self._available = True
+        _persist_key(api_key)
 
     @property
     def available(self) -> bool:

@@ -51,44 +51,41 @@ class AShareScraper(BaseScraper):
         self._stock_list_ttl = 300  # 缓存5分钟
 
     async def get_company_info(self, code: str) -> Dict:
-        """获取A股公司基本信息（雪球API，无需东方财富）"""
+        """获取A股公司基本信息（巨潮资讯，雪球接口已失效需登录）"""
         def _fetch():
             import akshare as ak
-            from datetime import datetime
-            # 纯数字代码 → 雪球格式 SH/SZ/BJ
             code_str = str(code).strip()
-            if code_str.startswith(("60", "68")):
-                xq_code = "SH" + code_str
-            elif code_str.startswith(("00", "30")):
-                xq_code = "SZ" + code_str
-            elif code_str.startswith(("8", "4", "9")):
-                xq_code = "BJ" + code_str
-            else:
-                xq_code = "SH" + code_str
-            df = ak.stock_individual_basic_info_xq(symbol=xq_code)
-            info = {}
-            for _, row in df.iterrows():
-                info[str(row["item"])] = row["value"]
-            # 行业是嵌套dict
-            industry_raw = info.get("affiliate_industry", "")
-            if isinstance(industry_raw, dict):
-                industry_raw = industry_raw.get("ind_name", "")
-            # 上市日期是时间戳(ms)
-            list_date_ts = info.get("listed_date", 0)
-            list_date = ""
-            if list_date_ts and isinstance(list_date_ts, (int, float)) and list_date_ts > 0:
-                try:
-                    list_date = datetime.fromtimestamp(list_date_ts / 1000).strftime("%Y-%m-%d")
-                except Exception:
-                    list_date = str(list_date_ts)
+            # 去掉可能的前缀
+            for p in ("sh", "sz", "bj", "SH", "SZ", "BJ"):
+                if code_str.startswith(p):
+                    code_str = code_str[len(p):]
+                    break
+            df = ak.stock_profile_cninfo(symbol=code_str)
+            if df is None or df.empty:
+                return {"error": "No company info", "code": code_str}
+            row = df.iloc[0]
+            def _g(col):
+                v = row.get(col)
+                if v is None or str(v).strip() in ("", "-", "nan"):
+                    return ""
+                return str(v).strip()
             return {
                 "code": code_str,
-                "name": info.get("org_short_name_cn", info.get("org_name_cn", "")),
+                "name": _g("A股简称") or _g("公司名称") or code_str,
+                "full_name": _g("公司名称"),
+                "en_name": _g("英文名称"),
                 "market": "A",
-                "industry": industry_raw,
-                "list_date": list_date,
-                "total_shares": info.get("reg_asset", ""),
-                "circulating_shares": info.get("actual_issue_vol", ""),
+                "industry": _g("所属行业"),
+                "list_date": _g("上市日期"),
+                "found_date": _g("成立日期"),
+                "exchange": _g("所属市场"),
+                "website": _g("官方网站"),
+                "legal_rep": _g("法人代表"),
+                "reg_capital": _g("注册资金"),
+                "main_business": _g("主营业务"),
+                "business_scope": _g("经营范围"),
+                "profile": _g("机构简介"),
+                "address": _g("办公地址"),
             }
         return await self.safe_request(_fetch)
 
@@ -123,8 +120,9 @@ class AShareScraper(BaseScraper):
                 except ValueError:
                     return 0.0
 
-            # 最后一列是"最新报告期"，倒数第二列是上一期
-            latest_col = df.columns[-1]
+            # 列结构: ['选项', '指标', 最新报告期, 上一期, ..., 最老报告期]
+            # 因此第 3 列 (index 2) 是最新报告期（修复：不能用 [-1]，那是最老的）
+            latest_col = df.columns[2]
             row_map = {}
             for _, row in df.iterrows():
                 key = str(row["指标"])

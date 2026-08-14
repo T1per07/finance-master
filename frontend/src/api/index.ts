@@ -89,16 +89,16 @@ export const aiApi = {
   getStatus: () => api.get("/ai/status"),
   configure: (apiKey: string) => api.post("/ai/config", { api_key: apiKey }),
   chat: (message: string, history: Array<{ role: string; content: string }> = []) =>
-    api.post("/ai/chat", { message, history }),
+    api.post("/ai/chat", { message, history }, { timeout: 180000 }),
   analyze: (data: {
     stock_name: string
     stock_code: string
     market?: string
     financial_data?: Record<string, any>
     analysis_results?: Record<string, any> | null
-  }) => api.post("/ai/analyze", data),
+  }) => api.post("/ai/analyze", data, { timeout: 180000 }),
   report: (portfolio: Array<Record<string, any>>, period = "weekly") =>
-    api.post("/ai/report", { portfolio, period }),
+    api.post("/ai/report", { portfolio, period }, { timeout: 180000 }),
   searchInfo: (data: { code: string; name?: string; market?: string; web_search?: boolean }) =>
     api.post("/ai/search-info", data),
   analyzeWithNews: (data: {
