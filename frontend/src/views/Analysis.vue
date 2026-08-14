@@ -458,6 +458,8 @@ const fetchStockData = async () => {
     analysisData: {
       code: searchForm.code,
       price: priceData.price || 0,
+      pe_ttm: priceData.pe_ttm || null,
+      pb: priceData.pb || null,
       eps: financialData.eps || 0,
       bvps: financialData.bvps || 0,
       market_cap: estTotalShares > 0 ? priceData.price * estTotalShares : 0,

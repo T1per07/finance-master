@@ -206,7 +206,7 @@ const handleEnter = (e: KeyboardEvent) => {
 onMounted(async () => {
   try {
     const res = await aiApi.getStatus()
-    aiAvailable.value = res.available
+    aiAvailable.value = res.data?.available ?? false
   } catch { /* AI服务暂不可用 */ }
 })
 
@@ -344,6 +344,8 @@ const runQuickAnalysis = async () => {
       try {
         const compRes = await analysisApi.comprehensive({
           price: priceData.price || 0,
+          pe_ttm: priceData.pe_ttm || null,
+          pb: priceData.pb || null,
           eps: financialData.eps || 0,
           market_cap: priceData.market_cap || 0,
           revenue: financialData.revenue || 0,

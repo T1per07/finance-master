@@ -29,9 +29,19 @@ technical_service = TechnicalService()
 @router.post("/valuation")
 async def analyze_valuation(data: dict):
     """估值分析"""
+    # PE 优先级：腾讯实时 PE-TTM > TTM EPS 计算 > 最新期 EPS
+    pe = data.get("pe_ttm")
+    eps_used = None
+    if pe:
+        eps_used = data.get("pe_ttm")
+    else:
+        eps = data.get("eps_ttm", 0) or data.get("eps", 0)
+        pe = calculate_pe(data.get("price", 0), eps)
+        eps_used = eps
+    pb = data.get("pb") or calculate_pb(data.get("price", 0), data.get("bvps", 0))
     result = {
-        "pe": calculate_pe(data.get("price", 0), data.get("eps", 0)),
-        "pb": calculate_pb(data.get("price", 0), data.get("bvps", 0)),
+        "pe": pe,
+        "pb": pb,
         "ps": calculate_ps(data.get("market_cap", 0), data.get("revenue", 0)),
         "roe": calculate_roe(data.get("net_income", 0), data.get("avg_equity", 0)),
         "roa": calculate_roa(data.get("net_income", 0), data.get("avg_total_assets", 0)),
@@ -41,6 +51,8 @@ async def analyze_valuation(data: dict):
         "current_ratio": calculate_current_ratio(data.get("current_assets", 0), data.get("current_liabilities", 0))
     }
     result["risk_score"] = calculate_risk_score(result)
+    result["pe_source"] = "tencent" if data.get("pe_ttm") else "computed"
+    result["pe_eps_used"] = eps_used if not data.get("pe_ttm") else None
     return result
 
 
@@ -74,9 +86,18 @@ async def analyze_technical(data: dict):
 @router.post("/comprehensive")
 async def analyze_comprehensive(data: dict):
     """综合分析 - 一次性返回所有分析结果"""
+    # PE 优先级：腾讯实时 PE-TTM > TTM EPS 计算 > 最新期 EPS
+    pe = data.get("pe_ttm")
+    if pe:
+        eps_used = pe
+    else:
+        eps = data.get("eps_ttm", 0) or data.get("eps", 0)
+        pe = calculate_pe(data.get("price", 0), eps)
+        eps_used = eps
+    pb = data.get("pb") or calculate_pb(data.get("price", 0), data.get("bvps", 0))
     valuation = {
-        "pe": calculate_pe(data.get("price", 0), data.get("eps", 0)),
-        "pb": calculate_pb(data.get("price", 0), data.get("bvps", 0)),
+        "pe": pe,
+        "pb": pb,
         "ps": calculate_ps(data.get("market_cap", 0), data.get("revenue", 0)),
         "roe": calculate_roe(data.get("net_income", 0), data.get("avg_equity", 0)),
         "roa": calculate_roa(data.get("net_income", 0), data.get("avg_total_assets", 0)),
@@ -86,6 +107,8 @@ async def analyze_comprehensive(data: dict):
         "current_ratio": calculate_current_ratio(data.get("current_assets", 0), data.get("current_liabilities", 0))
     }
     valuation["risk_score"] = calculate_risk_score({**valuation, **data})
+    valuation["pe_source"] = "tencent" if data.get("pe_ttm") else "computed"
+    valuation["pe_eps_used"] = eps_used if not data.get("pe_ttm") else None
 
     profitability = profitability_service.analyze(data)
     solvency = solvency_service.analyze(data)

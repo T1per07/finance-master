@@ -77,7 +77,12 @@ export const schedulerApi = {
   getStatus: () => api.get("/scheduler/status"),
   start: () => api.post("/scheduler/start"),
   stop: () => api.post("/scheduler/stop"),
-  getWatched: () => api.get("/scheduler/watched"),
+  getWatched: () => api.get("/scheduler/watched").then(res => {
+    // 兼容两种返回格式：{stocks:[...]} 或直接数组
+    const d = res.data
+    res.data = Array.isArray(d) ? d : (d?.stocks || [])
+    return res
+  }),
   addWatch: (data: { code: string; market: string; name?: string }) =>
     api.post("/scheduler/watch", data),
   removeWatch: (code: string) => api.delete(`/scheduler/watch/${code}`),

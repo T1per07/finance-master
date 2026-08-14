@@ -129,6 +129,69 @@ class AShareScraper(BaseScraper):
                 val = row.get(latest_col)
                 row_map[key] = _safe_float(val)
 
+            # 全量报告期映射（用于 TTM 计算）
+            period_cols = [c for c in df.columns[2:] if str(c)[:4].isdigit()]
+
+            def _series_by_period(indicator: str) -> dict:
+                """按报告期提取某个指标的所有值 {报告期: 值}"""
+                result = {}
+                for _, row in df.iterrows():
+                    if str(row["指标"]) == indicator:
+                        for c in period_cols:
+                            result[str(c)] = _safe_float(row.get(c))
+                return result
+
+            def _calc_ttm_metric(series: dict) -> float:
+                """
+                TTM (滚动12个月) 指标：最近年报 + 最新报告期 - 上年同期
+                series: {报告期: 累计值}，如 {"20260331": 0.04, "20251231": 0.24, ...}
+                """
+                if not series:
+                    return 0.0
+                periods = sorted(series.keys(), reverse=True)
+                latest = periods[0]
+                if len(periods) < 2:
+                    return series[latest]
+                annuals = [p for p in periods if p.endswith("1231")]
+                if not annuals:
+                    return series[latest]
+                annual = annuals[0]
+                if annual == latest:
+                    return series[latest]
+                latest_mmdd = latest[4:]
+                prev_year = str(int(latest[:4]) - 1) + latest_mmdd
+                same_prev = series.get(prev_year)
+                if same_prev is None:
+                    return series[latest]
+                ttm = series[annual] + series[latest] - same_prev
+                return ttm if ttm > 0 else series[latest]
+
+            # 正确 TTM EPS 算法：
+            # TTM EPS = TTM归母净利润 / 最新总股本
+            # 总股本由 最新期净资产 / 最新期每股净资产 反推（同一报告期股本一致）
+            # （不能用各期 EPS 相加减——公司转增/增发后各期 EPS 股本基准不同，会失真）
+            ni_by_period = _series_by_period("归母净利润")
+            bvps_by_period = _series_by_period("每股净资产")
+            equity_by_period = _series_by_period("股东权益合计(净资产)")
+
+            ttm_net_income = _calc_ttm_metric(ni_by_period)
+            total_shares = 0.0
+            if bvps_by_period and equity_by_period:
+                # 用最新报告期反推总股本（该期净资产/每股净资产，口径一致）
+                latest_period = sorted(bvps_by_period.keys(), reverse=True)[0]
+                bvps_now = bvps_by_period.get(latest_period, 0)
+                equity_now = equity_by_period.get(latest_period, 0)
+                if bvps_now > 0 and equity_now > 0:
+                    total_shares = equity_now / bvps_now
+
+            if ttm_net_income > 0 and total_shares > 0:
+                ttm_eps = ttm_net_income / total_shares
+            else:
+                # 兜底：直接用最新期 EPS
+                eps_now = _series_by_period("基本每股收益")
+                ttm_eps = _calc_ttm_metric(eps_now) if eps_now else 0.0
+            ttm_eps = round(ttm_eps, 4)
+
             revenue = row_map.get("营业总收入", 0)
             net_income = row_map.get("归母净利润", 0)
             total_equity = row_map.get("股东权益合计(净资产)", 0)
@@ -158,6 +221,7 @@ class AShareScraper(BaseScraper):
                 "net_income": net_income,
                 "total_equity": total_equity,
                 "eps": row_map.get("基本每股收益", 0),
+                "eps_ttm": round(ttm_eps, 4),
                 "roe": row_map.get("净资产收益率(ROE)", 0),
                 "gross_margin": row_map.get("毛利率", 0),
                 "net_margin": row_map.get("销售净利率", 0),
@@ -174,7 +238,7 @@ class AShareScraper(BaseScraper):
         return await self.safe_request(_fetch)
 
     async def get_stock_price(self, code: str) -> Dict:
-        """获取A股实时行情（新浪API，<1秒）"""
+        """获取A股实时行情（新浪API，<1秒）+ 腾讯估值字段(PE/PB)"""
         def _fetch():
             sina_code = _code_to_sina(code)
             url = f"http://hq.sinajs.cn/list={sina_code}"
@@ -188,7 +252,7 @@ class AShareScraper(BaseScraper):
             price = float(parts[3]) if parts[3] else 0
             prev_close = float(parts[2]) if parts[2] else 0
             change = ((price - prev_close) / prev_close * 100) if prev_close else 0
-            return {
+            result = {
                 "code": _sina_code_to_raw(sina_code),
                 "name": parts[0],
                 "price": price,
@@ -199,7 +263,28 @@ class AShareScraper(BaseScraper):
                 "low": float(parts[5]) if len(parts) > 5 and parts[5] else 0,
                 "open": float(parts[1]) if len(parts) > 1 and parts[1] else 0,
                 "prev_close": prev_close,
+                "pe_ttm": None,
+                "pb": None,
             }
+            # 补充腾讯行情估值字段（PE-TTM在[39]，PB在[46]）
+            try:
+                tx_code = sina_code  # 腾讯也用 sh/sz 前缀
+                tx_url = f"https://qt.gtimg.cn/q={tx_code}"
+                tx_resp = requests.get(tx_url, headers={"Referer": "https://gu.qq.com/", "User-Agent": "Mozilla/5.0"}, timeout=5)
+                if tx_resp.status_code == 200 and "~" in tx_resp.text:
+                    tx_parts = tx_resp.text.split("~")
+                    if len(tx_parts) > 46:
+                        def _tx_float(idx):
+                            try:
+                                v = float(tx_parts[idx])
+                                return v if v > 0 else None
+                            except (ValueError, IndexError):
+                                return None
+                        result["pe_ttm"] = _tx_float(39)
+                        result["pb"] = _tx_float(46)
+            except Exception:
+                pass  # 估值字段获取失败不影响主行情
+            return result
         return await self.safe_request(_fetch)
 
     async def get_historical_prices(self, code: str, period: str = "daily", days: int = 365) -> List[Dict]:
