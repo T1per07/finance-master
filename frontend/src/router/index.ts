@@ -7,6 +7,7 @@ const routes = [
   { path: "/dragontiger", name: "DragonTiger", component: () => import("../views/DragonTiger.vue") },
   { path: "/screener", name: "Screener", component: () => import("../views/Screener.vue") },
   { path: "/backtest", name: "Backtest", component: () => import("../views/Backtest.vue") },
+  { path: "/quant", name: "Quant", component: () => import("../views/Quant.vue") },
   { path: "/papertrade", name: "PaperTrade", component: () => import("../views/PaperTrade.vue") },
   { path: "/fundmanager", name: "FundManager", component: () => import("../views/FundManager.vue") },
   { path: "/marketdata", name: "MarketData", component: () => import("../views/MarketData.vue") },

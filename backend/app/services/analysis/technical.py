@@ -44,14 +44,15 @@ class TechnicalService:
         """生成综合交易信号"""
         signals = []
 
-        # MA信号
+        # MA信号 — 真正的交叉事件检测（状态在上方≠当日上穿）
         ma5 = indicators.get("ma5", [])
         ma20 = indicators.get("ma20", [])
-        if ma5 and ma20:
-            if ma5[-1] > ma20[-1]:
-                signals.append({"type": "ma_cross", "direction": "bullish", "desc": "5日均线上穿20日均线"})
-            else:
-                signals.append({"type": "ma_cross", "direction": "bearish", "desc": "5日均线下穿20日均线"})
+        if len(ma5) >= 2 and len(ma20) >= 2:
+            # 注意 ma5 比 ma20 长，对齐到各自末尾（都对应最后一日）
+            if ma5[-2] <= ma20[-2] and ma5[-1] > ma20[-1]:
+                signals.append({"type": "ma_cross", "direction": "bullish", "desc": "5日均线上穿20日均线（金叉）"})
+            elif ma5[-2] >= ma20[-2] and ma5[-1] < ma20[-1]:
+                signals.append({"type": "ma_cross", "direction": "bearish", "desc": "5日均线下穿20日均线（死叉）"})
 
         # RSI信号
         rsi = indicators.get("rsi", [])
@@ -61,15 +62,15 @@ class TechnicalService:
             elif rsi[-1] < 30:
                 signals.append({"type": "rsi", "direction": "bullish", "desc": "RSI超卖(<30)"})
 
-        # MACD信号
+        # MACD信号 — 柱状图穿越零轴（DIF-DEA 差值与零轴交叉）
         macd = indicators.get("macd", {})
         if macd.get("histogram"):
             hist = macd["histogram"]
             if len(hist) >= 2:
                 if hist[-1] > 0 and hist[-2] <= 0:
-                    signals.append({"type": "macd", "direction": "bullish", "desc": "MACD金叉"})
+                    signals.append({"type": "macd", "direction": "bullish", "desc": "MACD柱穿越零轴转多"})
                 elif hist[-1] < 0 and hist[-2] >= 0:
-                    signals.append({"type": "macd", "direction": "bearish", "desc": "MACD死叉"})
+                    signals.append({"type": "macd", "direction": "bearish", "desc": "MACD柱穿越零轴转空"})
 
         # KDJ信号
         kdj = indicators.get("kdj", {})

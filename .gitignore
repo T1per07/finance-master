@@ -11,3 +11,6 @@ Thumbs.db
 backend-dist/
 dist-desktop/
 *.exe
+venv/
+*.bak
+.pytest_cache/

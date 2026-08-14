@@ -36,6 +36,10 @@
             <el-icon><Histogram /></el-icon>
             <template #title>策略回测</template>
           </el-menu-item>
+          <el-menu-item index="/quant">
+            <el-icon><Cpu /></el-icon>
+            <template #title>量化交易</template>
+          </el-menu-item>
           <el-menu-item index="/screener">
             <el-icon><Filter /></el-icon>
             <template #title>条件选股</template>
@@ -114,7 +118,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue"
 import { useRoute } from "vue-router"
-import { Odometer, DataAnalysis, Warning, Fold, Expand, Setting, MagicStick, TrendCharts, Coin, Money, Trophy, Filter, Histogram, Sell, Aim, Collection, Lock, Monitor } from "@element-plus/icons-vue"
+import { Odometer, DataAnalysis, Warning, Fold, Expand, Setting, MagicStick, TrendCharts, Coin, Money, Trophy, Filter, Histogram, Sell, Aim, Collection, Lock, Monitor, Cpu } from "@element-plus/icons-vue"
 
 const route = useRoute()
 const isCollapsed = ref(false)
@@ -131,6 +135,7 @@ const pageTitle = computed(() => {
     "/alerts": "风险预警中心",
     "/fundflow": "资金流向分析",
     "/backtest": "策略回测",
+    "/quant": "量化交易",
     "/screener": "多因子选股",
     "/papertrade": "模拟交易",
     "/fundmanager": "AI基金经理",

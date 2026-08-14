@@ -76,7 +76,9 @@ class BacktestEngine:
         daily_values = []
         context = {"params": strategy_params or {}}
 
-        prev_close = 0
+        if not data:
+            raise ValueError("回测数据为空")
+
         for i, bar in enumerate(data):
             price = bar["close"]
             date = bar.get("date", str(i))
@@ -84,8 +86,8 @@ class BacktestEngine:
             # 生成信号
             signal = signal_generator(bar, context)
 
-            # 执行交易
-            if signal == "buy" and cash > 0 and context.get("last_sell_idx", -999) + cfg.min_hold_days < i:
+            # 执行交易 — 买入前必须无持仓（防止覆盖旧仓位导致市值蒸发）
+            if signal == "buy" and shares == 0 and cash > 0 and context.get("last_sell_idx", -999) + cfg.min_hold_days <= i:
                 buy_price = price * (1 + cfg.slippage)
                 max_spend = cash * cfg.position_size_pct
                 qty = int(max_spend / buy_price / 100) * 100
@@ -98,13 +100,16 @@ class BacktestEngine:
                         trades.append(Trade(date, "buy", buy_price, qty, cost, comm, "buy_signal"))
                         context["last_buy_idx"] = i
                         context["last_buy_price"] = buy_price
+                        context["last_buy_commission"] = comm
 
-            elif signal == "sell" and shares > 0 and context.get("last_buy_idx", -999) + cfg.min_hold_days < i:
+            elif signal == "sell" and shares > 0 and context.get("last_buy_idx", -999) + cfg.min_hold_days <= i:
                 sell_price = price * (1 - cfg.slippage)
                 revenue = shares * sell_price
                 comm = revenue * cfg.commission_rate
                 buy_cost = context.get("last_buy_price", 0) * shares
-                pnl = revenue - buy_cost - comm
+                # 盈亏须扣除买入与卖出双边佣金
+                buy_comm = context.get("last_buy_commission", 0)
+                pnl = revenue - buy_cost - comm - buy_comm
                 cash += revenue - comm
                 trades.append(Trade(date, "sell", sell_price, shares, revenue, comm, "sell_signal", pnl))
                 shares = 0
@@ -120,15 +125,21 @@ class BacktestEngine:
                 "benchmark_return": bench_ret, "cash": round(cash, 2), "market_value": round(market_value, 2),
                 "shares": shares
             })
-            prev_close = price
 
-        # 平仓未了结头寸
+        # 平仓未了结头寸 — 强平结果计入净值曲线末点（修复曲线与总收益不一致）
         if shares > 0:
             final_price = data[-1]["close"] * (1 - cfg.slippage)
             revenue = shares * final_price
             comm = revenue * cfg.commission_rate
             cash += revenue - comm
             total_value = cash
+            last = daily_values[-1]
+            daily_return = (total_value / last["value"] - 1) if last["value"] else 0
+            daily_values.append({
+                "date": last["date"], "value": round(total_value, 2), "return": round(daily_return, 4),
+                "benchmark_return": last["benchmark_return"], "cash": round(cash, 2),
+                "market_value": 0, "shares": 0
+            })
         else:
             total_value = daily_values[-1]["value"] if daily_values else cfg.initial_capital
 
@@ -157,10 +168,13 @@ class BacktestEngine:
         risk_free = 0.03
         sharpe = (cagr - risk_free) / annual_vol if annual_vol > 0 else 0
 
-        # Sortino
+        # Sortino — 下行波动用下行样本数作分母（标准半方差）
         down_returns = [r for r in returns if r < 0]
-        down_var = sum(r ** 2 for r in down_returns) / len(returns) if returns else 0
-        down_dev = math.sqrt(down_var) * math.sqrt(252) if down_var > 0 else 0
+        if down_returns:
+            down_var = sum(r ** 2 for r in down_returns) / len(down_returns)
+            down_dev = math.sqrt(down_var) * math.sqrt(252) if down_var > 0 else 0
+        else:
+            down_dev = 0
         sortino = (cagr - risk_free) / down_dev if down_dev > 0 else 0
 
         # 最大回撤
@@ -173,11 +187,11 @@ class BacktestEngine:
                 peak = dv["value"]
                 current_dd_days = 0
             else:
+                current_dd_days += 1
                 dd = (peak - dv["value"]) / peak
                 if dd > max_dd:
                     max_dd = dd
                     max_dd_days = current_dd_days
-                current_dd_days += 1
 
         # 交易统计
         sell_trades = [t for t in trades if t.action == "sell"]
@@ -248,17 +262,19 @@ class BacktestEngine:
 
 def signal_ma_cross(bar: Dict, context: Dict) -> Optional[str]:
     """双均线交叉策略"""
-    prices = context.get("prices", [])
-    if len(prices) < 26:
-        context.setdefault("prices", []).append(bar["close"])
-        return None
-    context.setdefault("prices", []).append(bar["close"])
-    if len(context["prices"]) > 200:
-        context["prices"] = context["prices"][-200:]
+    prices = context.setdefault("prices", [])
+    prices.append(bar["close"])
+    if len(prices) > 200:
+        context["prices"] = prices[-200:]
+        prices = context["prices"]
 
-    fast = context["params"].get("fast", 5)
-    slow = context["params"].get("slow", 20)
-    pr = context["prices"]
+    fast = int(context["params"].get("fast", 5))
+    slow = int(context["params"].get("slow", 20))
+    # 预热长度按用户参数动态计算（修复硬编码 26 导致大周期参数前段失真）
+    warmup = max(fast, slow) + 1
+    if len(prices) < warmup:
+        return None
+    pr = prices
     ma_fast = sum(pr[-fast:]) / fast
     ma_slow = sum(pr[-slow:]) / slow
     prev_ma_fast = sum(pr[-fast-1:-1]) / fast
@@ -277,7 +293,8 @@ def signal_macd_cross(bar: Dict, context: Dict) -> Optional[str]:
     prices = context.setdefault("prices", [])
     prices.append(bar["close"])
     if len(prices) > 200:
-        prices = prices[-200:]
+        context["prices"] = prices[-200:]
+        prices = context["prices"]
     if len(prices) < 35:
         return None
 
@@ -298,7 +315,8 @@ def signal_bollinger_breakout(bar: Dict, context: Dict) -> Optional[str]:
     prices = context.setdefault("prices", [])
     prices.append(bar["close"])
     if len(prices) > 200:
-        prices = prices[-200:]
+        context["prices"] = prices[-200:]
+        prices = context["prices"]
     if len(prices) < 25:
         return None
 

@@ -4,6 +4,7 @@ AI分析服务模块
 """
 import json
 import logging
+import os
 from typing import AsyncIterator, Optional
 from openai import AsyncOpenAI
 
@@ -13,6 +14,8 @@ logger = logging.getLogger(__name__)
 
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-chat"
+DEEPSEEK_REASONER_MODEL = "deepseek-reasoner"
+REQUEST_TIMEOUT = 120  # 秒
 
 SYSTEM_PROMPT = """你是财智通AI —— 一位资深金融投资顾问，服务于高净值个人投资者和机构客户。
 
@@ -45,32 +48,41 @@ class DeepSeekAIService:
 
     def __init__(self, api_key: Optional[str] = None):
         self._client: Optional[AsyncOpenAI] = None
-        self._api_key = api_key
-        self._available = bool(api_key)
+        # 优先使用传入 key，其次环境变量（解决重启丢失问题）
+        self._api_key = api_key or os.getenv("DEEPSEEK_API_KEY", "")
+        self._model = os.getenv("DEEPSEEK_MODEL", DEEPSEEK_MODEL)
+        self._available = bool(self._api_key)
         if self._available:
-            self._client = AsyncOpenAI(
-                api_key=api_key,
-                base_url=DEEPSEEK_BASE_URL
-            )
+            self._client = self._build_client()
+
+    def _build_client(self) -> AsyncOpenAI:
+        return AsyncOpenAI(
+            api_key=self._api_key,
+            base_url=DEEPSEEK_BASE_URL,
+            timeout=REQUEST_TIMEOUT,
+            max_retries=2,
+        )
 
     def configure(self, api_key: str):
         """动态配置API密钥"""
         self._api_key = api_key
-        self._client = AsyncOpenAI(
-            api_key=api_key,
-            base_url=DEEPSEEK_BASE_URL
-        )
+        self._client = self._build_client()
         self._available = True
 
     @property
     def available(self) -> bool:
         return self._available
 
+    @property
+    def model(self) -> str:
+        return self._model
+
     async def chat(
         self,
         messages: list[dict],
         stream: bool = False,
-        context: str = ""
+        context: str = "",
+        model: Optional[str] = None,
     ) -> str | AsyncIterator[str]:
         """对话接口，支持市场上下文注入"""
         if not self._available:
@@ -82,7 +94,7 @@ class DeepSeekAIService:
                 system_content += f"\n\n【用户当前市场数据上下文】\n{context}\n请结合以上实时数据回答用户问题。"
             full_messages = [{"role": "system", "content": system_content}] + messages
             response = await self._client.chat.completions.create(
-                model=DEEPSEEK_MODEL,
+                model=model or self._model,
                 messages=full_messages,
                 max_tokens=2048,
                 temperature=0.7,
@@ -164,7 +176,7 @@ class DeepSeekAIService:
 
         try:
             response = await self._client.chat.completions.create(
-                model=DEEPSEEK_MODEL,
+                model=self._model,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt}
@@ -238,7 +250,7 @@ class DeepSeekAIService:
 
         try:
             response = await self._client.chat.completions.create(
-                model=DEEPSEEK_MODEL,
+                model=self._model,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt}

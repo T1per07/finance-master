@@ -107,6 +107,9 @@
                 <el-button @click="checkStockAlerts" round>
                   <el-icon><Warning /></el-icon> 风险检查
                 </el-button>
+                <el-button type="success" @click="goToQuant" round>
+                  <el-icon><Cpu /></el-icon> 量化回测
+                </el-button>
               </div>
             </div>
           </transition>
@@ -221,7 +224,7 @@ import { ElMessage } from "element-plus"
 import * as echarts from "echarts"
 import {
   DataAnalysis, TrendCharts, Warning, Histogram, Bell, Search,
-  Odometer, PieChart, Grid, Money, Trophy, Lock
+  Odometer, PieChart, Grid, Money, Trophy, Lock, Cpu
 } from "@element-plus/icons-vue"
 import { companyApi, alertApi } from "../api"
 import type { StockPrice, AlertItem } from "../types"
@@ -439,6 +442,10 @@ const goToAnalysis = () => {
   if (stockInfo.value) {
     router.push({ path: "/analysis", query: { market: searchForm.market, code: searchForm.code } })
   }
+}
+
+const goToQuant = () => {
+  router.push({ path: "/quant", query: { code: searchForm.code } })
 }
 
 const checkStockAlerts = async () => {

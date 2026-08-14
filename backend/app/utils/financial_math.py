@@ -99,7 +99,10 @@ def calculate_cagr(begin_value: float, end_value: float, years: int) -> Optional
     """复合年增长率 (CAGR)"""
     if begin_value == 0 or years == 0:
         return None
-    return (end_value / begin_value) ** (1 / years) - 1
+    ratio = end_value / begin_value
+    if ratio <= 0:
+        return None  # 负底数分数次幂会产生复数，直接返回 None
+    return ratio ** (1 / years) - 1
 
 def calculate_altman_z_score(
     working_capital: float,
@@ -129,13 +132,13 @@ def calculate_altman_z_score(
 
 def calculate_ma(prices: List[float], period: int) -> List[float]:
     """移动平均线 (MA)"""
-    if len(prices) < period:
+    if period < 1 or len(prices) < period:
         return []
     return [sum(prices[i-period:i]) / period for i in range(period, len(prices) + 1)]
 
 def calculate_ema(prices: List[float], period: int) -> List[float]:
     """指数移动平均 (EMA)"""
-    if not prices:
+    if not prices or period < 1:
         return []
     multiplier = 2 / (period + 1)
     ema = [prices[0]]
@@ -154,8 +157,16 @@ def calculate_macd(prices: List[float], fast: int = 12, slow: int = 26, signal: 
     return {"macd": macd_line, "signal": signal_line, "histogram": histogram}
 
 def calculate_rsi(prices: List[float], period: int = 14) -> List[float]:
-    """相对强弱指数 (RSI)"""
+    """相对强弱指数 (RSI)
+
+    标准 Wilder 平滑算法：
+    - avg_loss == 0 且 avg_gain > 0 → RSI = 100（极度超买）
+    - avg_gain == 0 且 avg_loss == 0 → RSI = 50（中性）
+    - 其余情况按 RS 公式计算
+    """
     if len(prices) < period + 1:
+        return []
+    if period <= 0:
         return []
     deltas = [prices[i] - prices[i-1] for i in range(1, len(prices))]
     gains = [d if d > 0 else 0 for d in deltas]
@@ -163,11 +174,18 @@ def calculate_rsi(prices: List[float], period: int = 14) -> List[float]:
     avg_gain = sum(gains[:period]) / period
     avg_loss = sum(losses[:period]) / period
     rsi = []
-    for i in range(period, len(deltas)):
-        avg_gain = (avg_gain * (period - 1) + gains[i]) / period
-        avg_loss = (avg_loss * (period - 1) + losses[i]) / period
-        rs = avg_gain / avg_loss if avg_loss != 0 else 0
-        rsi.append(100 - (100 / (1 + rs)))
+    # 标准 RSI 从 period-1 开始（第一个基于初始 SMA 的值）
+    for i in range(period - 1, len(deltas)):
+        if i >= period:
+            avg_gain = (avg_gain * (period - 1) + gains[i]) / period
+            avg_loss = (avg_loss * (period - 1) + losses[i]) / period
+        if avg_loss == 0:
+            rsi.append(100 if avg_gain > 0 else 50)
+        elif avg_gain == 0:
+            rsi.append(0)
+        else:
+            rs = avg_gain / avg_loss
+            rsi.append(100 - (100 / (1 + rs)))
     return rsi
 
 def calculate_kdj(high: List[float], low: List[float], close: List[float], n: int = 9) -> Dict:
@@ -259,7 +277,7 @@ def calculate_risk_score(financial_data: Dict) -> float:
 
 def calculate_bollinger(prices: List[float], period: int = 20, std_dev: float = 2.0) -> Dict:
     """布林带 BOLL"""
-    if len(prices) < period:
+    if len(prices) < period or period < 2:
         return {"middle": [], "upper": [], "lower": [], "width": []}
     import statistics
     middle = calculate_ma(prices, period)

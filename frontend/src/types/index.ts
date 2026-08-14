@@ -349,6 +349,15 @@ export interface BacktestStrategy {
   params: Record<string, number>
 }
 
+// 量化策略类型
+export interface QuantStrategy {
+  id: string
+  name: string
+  params: Record<string, number>
+  description: string
+  risk: "low" | "medium" | "high"
+}
+
 export interface BacktestMetrics {
   total_return_pct: number
   cagr_pct: number

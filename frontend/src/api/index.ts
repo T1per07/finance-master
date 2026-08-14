@@ -275,6 +275,20 @@ export const riskcontrolApi = {
   }) => api.post("/riskcontrol/check", data),
 }
 
+// 量化交易API
+export const quantApi = {
+  getStrategies: () => api.get("/quant/strategies"),
+  backtest: (data: {
+    code: string; strategy: string; params?: Record<string, number>;
+    initial_capital?: number; days?: number;
+    stop_loss_pct?: number; take_profit_pct?: number;
+    trailing_stop_pct?: number; max_position_pct?: number; max_drawdown_pct?: number;
+  }) => api.post("/quant/backtest", data),
+  simulate: (data: { code: string; strategy: string; params?: Record<string, number>; days?: number; initial_capital?: number }) =>
+    api.post("/quant/simulate", data),
+  getSimAccounts: () => api.get("/quant/simulate/accounts")
+}
+
 // 高级分析API
 export const advancedApi = {
   dcfValuation: (data: {

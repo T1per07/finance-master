@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from app.database import init_db
-from app.api import companies, analysis, alerts, scheduler, ai, market, holdings, fundflow, dragontiger, screener, backtest, papertrade, fundmanager, marketdata, riskcontrol, advanced
+from app.api import companies, analysis, alerts, scheduler, ai, market, holdings, fundflow, dragontiger, screener, backtest, papertrade, fundmanager, marketdata, riskcontrol, advanced, quant
 from app.services.scheduler import scheduler as task_scheduler
 import asyncio
 import logging
@@ -97,6 +97,7 @@ app.include_router(fundmanager.router, prefix="/api/fundmanager", tags=["AI基�
 app.include_router(marketdata.router, prefix="/api/marketdata", tags=["扩展数据"])
 app.include_router(riskcontrol.router, prefix="/api/riskcontrol", tags=["风控系统"])
 app.include_router(advanced.router, prefix="/api/advanced", tags=["高级分析"])
+app.include_router(quant.router, prefix="/api/quant", tags=["量化交易"])
 
 # 生产模式：挂载前端静态文件
 # PyInstaller 下 frontend/dist 被 --add-data 放在 _MEIPASS/frontend/dist

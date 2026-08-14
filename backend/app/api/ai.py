@@ -41,10 +41,12 @@ class ConfigRequest(BaseModel):
 @router.get("/status")
 async def ai_status():
     """获取AI服务状态"""
+    import os
     return {
         "available": ai_service.available,
-        "model": "deepseek-chat",
-        "provider": "DeepSeek"
+        "model": ai_service.model if hasattr(ai_service, "model") else "deepseek-chat",
+        "provider": "DeepSeek",
+        "key_source": "environment" if os.getenv("DEEPSEEK_API_KEY") else ("runtime" if ai_service.available else "none"),
     }
 
 

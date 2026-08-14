@@ -67,7 +67,7 @@ async def run_backtest(req: BacktestRequest):
     signal_func = strategy_info["func"]
     merged_params = {**strategy_info["params"], **req.params}
 
-    # 计算基准收益（沪深300等权替代）
+    # 计算基准收益（买入持有该股收益序列，用于对比）
     benchmark_returns = []
     prev = hist[0]["close"]
     for bar in hist:
@@ -84,7 +84,8 @@ async def run_backtest(req: BacktestRequest):
     )
 
     engine = BacktestEngine(config)
-    result = engine.run(hist, signal_func, merged_params)
+    # 同步回测放到线程池，避免阻塞事件循环
+    result = await asyncio.to_thread(engine.run, hist, signal_func, merged_params)
 
     return {
         "code": req.code,
@@ -133,19 +134,29 @@ async def optimize_strategy(req: OptimizeRequest):
     param_keys = list(req.param_grid.keys())
     param_values = list(req.param_grid.values())
     combinations = _cartesian_product(param_values)
+    if not combinations:
+        raise HTTPException(status_code=400, detail="参数网格为空，无法优化")
+
+    # 指标越小越好的集合（最大化/最小化方向判断）
+    minimize_metrics = {"max_drawdown", "annual_volatility", "turnover", "max_drawdown_days"}
 
     best_result = None
-    best_score = -999999
+    best_params = None
+    best_score = None
     all_results = []
 
-    for combo in combinations:
+    def _run_engine(combo):
         params = dict(zip(param_keys, combo))
         merged = {**default_params, **params}
-
         config = BacktestConfig(initial_capital=req.initial_capital, position_size_pct=1.0)
         engine = BacktestEngine(config)
         result = engine.run(hist, signal_func, merged)
+        return merged, result
 
+    # 网格搜索在 to_thread 中执行，避免阻塞事件循环
+    results = await asyncio.gather(*[asyncio.to_thread(_run_engine, c) for c in combinations])
+
+    for merged, result in results:
         score = getattr(result, req.metric, result.sharpe_ratio)
         all_results.append({
             "params": merged,
@@ -154,7 +165,14 @@ async def optimize_strategy(req: OptimizeRequest):
             "max_drawdown": result.max_drawdown,
             "trades": result.total_trades,
         })
-        if score > best_score:
+        if best_score is None:
+            best_score, best_result, best_params = score, result, merged
+            continue
+        if req.metric in minimize_metrics:
+            better = score < best_score
+        else:
+            better = score > best_score
+        if better:
             best_score = score
             best_result = result
             best_params = merged

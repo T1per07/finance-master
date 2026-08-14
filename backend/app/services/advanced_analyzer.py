@@ -32,6 +32,13 @@ class AdvancedAnalyzer:
         if fcf <= 0:
             return {"error": "自由现金流必须大于0", "fair_value": 0}
 
+        # 参数校验：永续增长率必须小于折现率（否则终值无意义/除零）
+        if wacc <= terminal_growth:
+            return {
+                "error": f"折现率 WACC ({wacc:.1%}) 必须大于永续增长率 ({terminal_growth:.1%})",
+                "fair_value": 0
+            }
+
         # Stage 1: 逐年折现高增长期现金流
         pv_stage1 = 0
         stage1_cashflows = []
@@ -41,7 +48,7 @@ class AdvancedAnalyzer:
             pv_stage1 += pv
             stage1_cashflows.append({"year": year, "fcf": round(fcf, 2), "pv": round(pv, 2)})
 
-        # Stage 2: 永续增长终端价值
+        # Stage 2: 永续增长终端价值（wacc > terminal_growth 已保证）
         terminal_fcf = fcf * (1 + terminal_growth)
         terminal_value = terminal_fcf / (wacc - terminal_growth)
         pv_terminal = terminal_value / ((1 + wacc) ** high_growth_years)
@@ -113,6 +120,13 @@ class AdvancedAnalyzer:
         if dps <= 0:
             return {"error": "每股股利必须大于0", "fair_value": 0}
 
+        # 参数校验：永续增长率必须小于要求回报率
+        if required_return <= terminal_growth:
+            return {
+                "error": f"要求回报率 ({required_return:.1%}) 必须大于永续增长率 ({terminal_growth:.1%})",
+                "fair_value": 0
+            }
+
         # Stage 1: 高增长期
         pv_stage1 = 0
         stage1_divs = []
@@ -122,7 +136,7 @@ class AdvancedAnalyzer:
             pv_stage1 += pv
             stage1_divs.append({"year": year, "dps": round(dps, 3), "pv": round(pv, 3)})
 
-        # Stage 2: 永续
+        # Stage 2: 永续（required_return > terminal_growth 已保证）
         terminal_dps = dps * (1 + terminal_growth)
         terminal_value = terminal_dps / (required_return - terminal_growth)
         pv_terminal = terminal_value / ((1 + required_return) ** high_growth_years)
@@ -186,23 +200,28 @@ class AdvancedAnalyzer:
 
             bins = 15
             bin_width = (price_max - price_min) / bins
+            total_vol = sum(volumes)
             distribution = []
             for i in range(bins):
                 lo = price_min + i * bin_width
                 hi = lo + bin_width
+                # 最后一档包含最高价（修复最高价样本被丢弃）
+                if i == bins - 1:
+                    hi = price_max + 1e-9
                 vol_sum = 0
                 for p, v in zip(closes, volumes):
                     if lo <= p < hi:
                         vol_sum += v
-                pct = vol_sum / sum(volumes) * 100 if sum(volumes) > 0 else 0
+                pct = vol_sum / total_vol * 100 if total_vol > 0 else 0
                 distribution.append({
                     "price_low": round(lo, 2),
                     "price_high": round(hi, 2),
                     "volume_pct": round(pct, 1),
                 })
 
-            # 成本集中度: 计算获利盘比例
-            profit_ratio = sum(1 for p in closes if p <= current_price) / len(closes) * 100
+            # 成本集中度: 获利盘比例 — 按成交量加权（修复按天数占比的错误口径）
+            profit_vol = sum(v for p, v in zip(closes, volumes) if p <= current_price)
+            profit_ratio = profit_vol / total_vol * 100 if total_vol > 0 else 0
 
             # 压力位/支撑位 (筹码密集区)
             sorted_dist = sorted(distribution, key=lambda x: x["volume_pct"], reverse=True)
@@ -217,7 +236,7 @@ class AdvancedAnalyzer:
 
             # 平均成本
             total_cost_volume = sum(p * v for p, v in zip(closes, volumes))
-            avg_cost = total_cost_volume / sum(volumes) if sum(volumes) > 0 else current_price
+            avg_cost = total_cost_volume / total_vol if total_vol > 0 else current_price
             cost_position = (current_price / avg_cost - 1) * 100 if avg_cost > 0 else 0
 
             return {

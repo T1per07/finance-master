@@ -115,6 +115,27 @@ def test_calculate_rsi():
     assert len(rsi) > 0
     assert all(0 <= r <= 100 for r in rsi)
 
+def test_rsi_up_only_is_100():
+    """回归测试：连续上涨（无亏损区间）RSI 必须为 100，而非反向的 0"""
+    prices = [10 + i for i in range(20)]
+    rsi = calculate_rsi(prices, 14)
+    assert rsi[-1] == 100
+
+def test_rsi_down_only_is_0():
+    """回归测试：连续下跌（无盈利区间）RSI 必须为 0"""
+    prices = [30 - i for i in range(20)]
+    rsi = calculate_rsi(prices, 14)
+    assert rsi[-1] == 0
+
+def test_rsi_flat_is_50():
+    """横盘（无涨跌）RSI 应为 50 中性"""
+    prices = [10] * 20
+    rsi = calculate_rsi(prices, 14)
+    assert rsi[-1] == 50
+
+def test_rsi_zero_period_returns_empty():
+    assert calculate_rsi([1, 2, 3], 0) == []
+
 # ==================== 风险评分测试 ====================
 
 def test_calculate_risk_score():
