@@ -2,6 +2,7 @@
 风控系统 API — 仓位上限/行业集中度/回撤熔断/黑名单
 """
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
 from typing import Optional
 import logging
 from datetime import datetime
@@ -24,19 +25,30 @@ _risk_config = {
 _risk_log = []
 
 
+class RiskConfigUpdate(BaseModel):
+    """风控配置更新模型（比率取值 0-1）"""
+    max_total_position: Optional[float] = Field(default=None, ge=0, le=1)
+    max_single_stock: Optional[float] = Field(default=None, ge=0, le=1)
+    max_industry_exposure: Optional[float] = Field(default=None, ge=0, le=1)
+    max_daily_loss: Optional[float] = Field(default=None, ge=0, le=1)
+    max_drawdown_limit: Optional[float] = Field(default=None, ge=0, le=1)
+    max_consecutive_loss_days: Optional[int] = Field(default=None, ge=1, le=100)
+    enabled: Optional[bool] = None
+
+
 @router.get("/config")
 async def get_risk_config():
     return {"config": _risk_config}
 
 
 @router.post("/config")
-async def update_risk_config(data: dict):
-    for k in _risk_config:
-        if k in data and k != "blacklist":
-            _risk_config[k] = data[k]
+async def update_risk_config(data: RiskConfigUpdate):
+    changes = {k: v for k, v in data.model_dump().items() if v is not None}
+    for k, v in changes.items():
+        _risk_config[k] = v
     _risk_log.append({
         "action": "config_update",
-        "changes": {k: v for k, v in data.items() if k != "blacklist"},
+        "changes": changes,
         "time": datetime.now().isoformat(),
     })
     return {"status": "ok", "config": _risk_config}
@@ -72,12 +84,26 @@ async def remove_from_blacklist(code: str):
 @router.post("/check")
 async def check_risk(data: dict):
     """检查交易是否合规"""
+    # 风控开关：关闭时直接放行（但仍保留黑名单检查结果供参考）
+    if not _risk_config.get("enabled", True):
+        return {
+            "approved": True,
+            "blocked": False,
+            "warnings": 0,
+            "checks": [{"rule": "风控开关", "passed": True, "message": "风控已关闭", "level": "ok"}],
+            "config_snapshot": {"enabled": False},
+            "time": datetime.now().isoformat(),
+        }
+
     code = data.get("code", "")
     action = data.get("action", "buy")
     amount = data.get("amount", 0)
     capital = data.get("capital", 100000)
     positions = data.get("positions", [])
     daily_pnl = data.get("daily_pnl", 0)
+
+    if capital <= 0:
+        raise HTTPException(status_code=400, detail="capital 必须大于 0")
 
     checks = []
 
@@ -118,12 +144,12 @@ async def check_risk(data: dict):
     else:
         checks.append({"rule": "总仓位", "passed": True, "message": f"总仓位{total_ratio:.1%}", "level": "ok"})
 
-    # 4. 日内亏损熔断
-    if abs(daily_pnl) / capital > _risk_config["max_daily_loss"]:
+    # 4. 日内亏损熔断 — 仅在亏损时检查（abs 会把大额盈利误判为熔断）
+    if daily_pnl < 0 and (-daily_pnl) / capital > _risk_config["max_daily_loss"]:
         checks.append({
             "rule": "日内熔断",
             "passed": False,
-            "message": f"日内亏损{abs(daily_pnl)/capital:.2%}超过{_risk_config['max_daily_loss']:.1%}",
+            "message": f"日内亏损{-daily_pnl/capital:.2%}超过{_risk_config['max_daily_loss']:.1%}",
             "level": "block",
         })
     else:

@@ -52,12 +52,14 @@ class BaseScraper(ABC):
             except ScraperError as e:
                 last_error = e
                 logger.warning(f"[{self.__class__.__name__}] 第{attempt + 1}次尝试失败: {e.message}")
-            except ConnectionError as e:
+            except (ConnectionError, TimeoutError) as e:
+                # requests 的超时/连接异常不是内置 ConnectionError/TimeoutError 子类，
+                # 这里用 OSError 兜底网络类异常，避免误判为 UNKNOWN_ERROR
                 last_error = ScraperError(f"网络连接失败: {e}", code="NETWORK_ERROR", source=self.__class__.__name__)
                 logger.warning(f"[{self.__class__.__name__}] 网络错误, 重试 {attempt + 1}/{self.retry}")
-            except TimeoutError as e:
-                last_error = ScraperError(f"请求超时: {e}", code="TIMEOUT", source=self.__class__.__name__)
-                logger.warning(f"[{self.__class__.__name__}] 超时, 重试 {attempt + 1}/{self.retry}")
+            except OSError as e:
+                last_error = ScraperError(f"网络连接失败: {e}", code="NETWORK_ERROR", source=self.__class__.__name__)
+                logger.warning(f"[{self.__class__.__name__}] 网络错误, 重试 {attempt + 1}/{self.retry}")
             except Exception as e:
                 last_error = ScraperError(f"未知错误: {e}", code="UNKNOWN_ERROR", source=self.__class__.__name__)
                 logger.error(f"[{self.__class__.__name__}] 异常: {traceback.format_exc()}")
@@ -79,13 +81,17 @@ class BaseScraper(ABC):
 
     async def _rate_limit(self):
         """请求频率控制"""
-        now = asyncio.get_event_loop().time()
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        now = loop.time()
         source = self.__class__.__name__
         if source in self._last_request_time:
             elapsed = now - self._last_request_time[source]
             if elapsed < self._min_interval:
                 await asyncio.sleep(self._min_interval - elapsed)
-        self._last_request_time[source] = asyncio.get_event_loop().time()
+        self._last_request_time[source] = loop.time()
 
     def validate_data(self, data: Dict, required_fields: List[str]) -> bool:
         """验证数据完整性"""

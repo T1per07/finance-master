@@ -209,7 +209,9 @@ def _fallback_akshare(code: str) -> Dict:
     import akshare as ak
     try:
         df = ak.stock_hk_spot_em()
-        stock = df[df["代码"] == code]
+        # 港股代码统一转为 5 位（"700" → "00700"）
+        code5 = str(code).zfill(5)
+        stock = df[df["代码"].astype(str).str.zfill(5) == code5]
         if stock.empty:
             return {"error": "Stock not found", "code": code}
         row = stock.iloc[0]

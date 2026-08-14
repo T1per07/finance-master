@@ -19,12 +19,17 @@ def _code_to_sina(code: str) -> str:
     code = code.strip()
     if code.startswith(("sh", "sz", "bj")):
         return code
-    if code.startswith(("60", "68")):
+    if code.startswith(("60", "68", "90")):
+        # 60 沪主板 / 68 科创板 / 90 沪B股
         return "sh" + code
-    if code.startswith(("00", "30")):
+    if code.startswith(("00", "30", "20")):
+        # 00 深主板 / 30 创业板 / 20 深B股
         return "sz" + code
-    if code.startswith(("8", "4", "9")):
+    if code.startswith(("8", "4", "92")):
+        # 8/4/92 北交所
         return "bj" + code
+    if code.startswith("001"):
+        return "sz" + code
     return "sh" + code
 
 
@@ -42,6 +47,8 @@ class AShareScraper(BaseScraper):
     def __init__(self):
         super().__init__()
         self._stock_list_cache = None
+        self._stock_list_ts = 0
+        self._stock_list_ttl = 300  # 缓存5分钟
 
     async def get_company_info(self, code: str) -> Dict:
         """获取A股公司基本信息（雪球API，无需东方财富）"""
@@ -89,15 +96,40 @@ class AShareScraper(BaseScraper):
         """获取A股财务数据（akshare abstract接口，周转率反推资产负债表）"""
         def _fetch():
             import akshare as ak
+            import pandas as pd
             df = ak.stock_financial_abstract(symbol=code)
-            if df.empty:
+            if df is None or df.empty:
                 return {"error": "No financial data"}
-            latest_col = df.columns[2]
+            if len(df.columns) < 3:
+                return {"error": "财务数据列不足"}
+
+            def _safe_float(v):
+                """清洗 '12.5%' / '--' / 空值 等格式后转 float"""
+                if v is None or pd.isna(v):
+                    return 0.0
+                if isinstance(v, (int, float)):
+                    return float(v)
+                s = str(v).strip().replace(",", "")
+                if s in ("", "--", "-", "None", "nan", "不适用"):
+                    return 0.0
+                # 百分比形式（资产负债率/ROE 等）去掉百分号
+                if s.endswith("%"):
+                    try:
+                        return float(s[:-1])
+                    except ValueError:
+                        return 0.0
+                try:
+                    return float(s)
+                except ValueError:
+                    return 0.0
+
+            # 最后一列是"最新报告期"，倒数第二列是上一期
+            latest_col = df.columns[-1]
             row_map = {}
             for _, row in df.iterrows():
                 key = str(row["指标"])
                 val = row.get(latest_col)
-                row_map[key] = float(val) if pd.notna(val) else 0
+                row_map[key] = _safe_float(val)
 
             revenue = row_map.get("营业总收入", 0)
             net_income = row_map.get("归母净利润", 0)
@@ -197,8 +229,9 @@ class AShareScraper(BaseScraper):
         return await self.safe_request(_fetch)
 
     async def get_stock_list(self) -> List[Dict]:
-        """获取A股全量股票实时行情列表（缓存）"""
-        if self._stock_list_cache:
+        """获取A股全量股票实时行情列表（带TTL缓存）"""
+        import time
+        if self._stock_list_cache and (time.time() - self._stock_list_ts) < self._stock_list_ttl:
             return self._stock_list_cache
 
         def _fetch():
@@ -229,4 +262,6 @@ class AShareScraper(BaseScraper):
         stocks = await self.safe_request(_fetch)
         if isinstance(stocks, list):
             self._stock_list_cache = stocks
+            import time
+            self._stock_list_ts = time.time()
         return stocks

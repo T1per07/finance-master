@@ -13,27 +13,30 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # 全市场股票数据缓存
-_stock_cache = {"data": None, "ts": 0, "lock": None}
+_stock_cache = {"data": None, "ts": 0}
+_cache_lock = asyncio.Lock()
+_load_task = None
 CACHE_TTL = 300  # 5分钟
 
 
 async def _get_cached_stocks():
-    """获取缓存的股票列表，过期则刷新。用锁防并发加载。"""
+    """获取缓存的股票列表，过期则刷新。用锁+任务复用防并发加载。"""
+    global _load_task
     import time
     now = time.time()
     if _stock_cache["data"] is not None and (now - _stock_cache["ts"]) < CACHE_TTL:
         return _stock_cache["data"]
 
-    # 如果已有加载任务在进行中，等待它完成
-    if _stock_cache["lock"] is not None:
+    # 如果已有加载任务在进行中，等待它完成（复用原任务，不重复加载）
+    if _load_task is not None and not _load_task.done():
         try:
-            await asyncio.wait_for(_stock_cache["lock"], timeout=45)
+            await asyncio.wait_for(asyncio.shield(_load_task), timeout=60)
             if _stock_cache["data"] is not None:
                 return _stock_cache["data"]
         except asyncio.TimeoutError:
-            pass
+            logger.warning("等待股票列表加载超时")
+            return _stock_cache["data"] or []
 
-    # 创建加载任务
     async def _load():
         scraper = AShareScraper()
         stocks = await scraper.get_stock_list()
@@ -43,15 +46,19 @@ async def _get_cached_stocks():
             logger.info(f"股票列表缓存已刷新: {len(stocks)} 只")
         return stocks
 
-    _stock_cache["lock"] = asyncio.ensure_future(_load())
-    try:
-        result = await asyncio.wait_for(_stock_cache["lock"], timeout=60)
-        return result
-    except asyncio.TimeoutError:
-        logger.warning("股票列表加载超时")
-        return []
-    finally:
-        _stock_cache["lock"] = None
+    async with _cache_lock:
+        # 双重检查：锁内再次确认是否已有数据（并发等待后可能刚被刷新）
+        if _stock_cache["data"] is not None and (time.time() - _stock_cache["ts"]) < CACHE_TTL:
+            return _stock_cache["data"]
+        _load_task = asyncio.ensure_future(_load())
+        try:
+            result = await asyncio.wait_for(asyncio.shield(_load_task), timeout=60)
+            return result
+        except asyncio.TimeoutError:
+            logger.warning("股票列表加载超时")
+            return _stock_cache["data"] or []
+        finally:
+            _load_task = None
 
 # 板块分类
 BOARDS = {

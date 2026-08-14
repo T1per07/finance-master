@@ -5,7 +5,7 @@
 import logging
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.services.scrapers.a_share import AShareScraper
 from app.services.scrapers.us_stock import USStockScraper
 from app.services.scrapers.hk_stock import HKStockScraper
@@ -23,17 +23,16 @@ _next_trade_id = 1
 
 class CreateAccountRequest(BaseModel):
     name: str = "默认账户"
-    initial_capital: float = 100000
-    commission_rate: float = 0.00025
-    slippage: float = 0.001
+    initial_capital: float = Field(default=100000, gt=0, description="初始资金必须大于0")
+    commission_rate: float = Field(default=0.00025, ge=0, le=0.1)
+    slippage: float = Field(default=0.001, ge=0, le=0.1)
 
 
 class OrderRequest(BaseModel):
     code: str
     market: str = "A"
     action: str  # buy / sell
-    price: float = 0  # 0=市价
-    quantity: int = 100
+    quantity: int = Field(default=100, gt=0, description="数量必须为正整数")
 
 
 @router.post("/accounts")
@@ -127,8 +126,12 @@ async def place_order(account_id: int, req: OrderRequest):
         raise HTTPException(status_code=404, detail="账户不存在")
 
     scraper = scrapers.get(req.market, scrapers["A"])
-    price_data = await scraper.get_stock_price(req.code)
-    if "error" in price_data:
+    try:
+        price_data = await scraper.get_stock_price(req.code)
+    except Exception as e:
+        logger.error(f"获取行情失败 {req.code}: {e}")
+        raise HTTPException(status_code=503, detail=f"行情服务暂时不可用: {str(e)}")
+    if isinstance(price_data, dict) and "error" in price_data:
         raise HTTPException(status_code=400, detail=f"无法获取行情: {price_data['error']}")
     curr_price = price_data.get("price", 0)
     stock_name = price_data.get("name", req.code)
@@ -230,7 +233,7 @@ async def get_account_stats(account_id: int):
         "losing_trades": len(sell_trades) - len(winning),
         "win_rate": round(win_rate, 1),
         "current_value": round(total_value, 2),
-        "total_return_pct": round((total_value / acc["initial_capital"] - 1) * 100, 2),
+        "total_return_pct": round((total_value / acc["initial_capital"] - 1) * 100, 2) if acc["initial_capital"] > 0 else 0,
     }
 
 
@@ -241,7 +244,7 @@ async def get_leaderboard():
     for acc_id, acc in _accounts.items():
         try:
             trades = acc.get("trades", [])
-            sell_trades = [t for t in trades if t["action"] == "sell" and t.get("pnl")]
+            sell_trades = [t for t in trades if t["action"] == "sell"]
             winning = [t for t in sell_trades if (t.get("pnl") or 0) > 0]
             total_pnl = sum(t.get("pnl", 0) for t in sell_trades)
             win_rate = len(winning) / len(sell_trades) * 100 if sell_trades else 0

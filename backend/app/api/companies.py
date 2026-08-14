@@ -1,11 +1,11 @@
 """公司信息API路由"""
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.database import get_db
+import logging
+from fastapi import APIRouter, HTTPException, Query
 from app.services.scrapers.a_share import AShareScraper
 from app.services.scrapers.us_stock import USStockScraper
 from app.services.scrapers.hk_stock import HKStockScraper
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 scrapers = {
@@ -13,6 +13,15 @@ scrapers = {
     "US": USStockScraper(),
     "HK": HKStockScraper()
 }
+
+
+async def _safe_call(scraper, method: str, *args, **kwargs):
+    """统一封装 scraper 调用，网络异常转 503 而非 500"""
+    try:
+        return await getattr(scraper, method)(*args, **kwargs)
+    except Exception as e:
+        logger.error(f"scraper {method} 调用失败: {e}")
+        raise HTTPException(status_code=503, detail=f"数据源暂时不可用: {str(e)}")
 
 
 # ========== 静态路由（必须在参数路由之前） ==========
@@ -42,7 +51,8 @@ async def get_market_indices():
         data = await a.get_stock_price("000001")
         if "error" not in data:
             result["indices"].append({"name": "上证综指", "code": "000001", "market": "A", "price": data.get("price"), "change": data.get("change")})
-    except: pass
+    except Exception as e:
+        logger.warning(f"A股指数获取失败: {e}")
 
     # 美股指数: 使用新浪API获取道指/纳指/标普
     try:
@@ -50,14 +60,16 @@ async def get_market_indices():
         indices = await u.get_us_indices()
         for idx in indices:
             result["indices"].append({**idx, "market": "US"})
-    except:
+    except Exception as e:
+        logger.warning(f"美股指数获取失败，降级SPY: {e}")
         # 降级为SPY代理
         try:
             u = USStockScraper()
             data = await u.get_stock_price("SPY")
             if "error" not in data:
                 result["indices"].append({"name": "标普500(SPY)", "code": "SPY", "market": "US", "price": data.get("price"), "change": data.get("change")})
-        except: pass
+        except Exception as e2:
+            logger.warning(f"SPY降级也失败: {e2}")
 
     # 港股指数: 使用新浪API获取恒生/国企/恒生科技
     try:
@@ -65,19 +77,21 @@ async def get_market_indices():
         indices = await h.get_hk_indices()
         for idx in indices:
             result["indices"].append({**idx, "market": "HK"})
-    except:
+    except Exception as e:
+        logger.warning(f"港股指数获取失败，降级腾讯: {e}")
         try:
             h = HKStockScraper()
             data = await h.get_stock_price("00700")
             if "error" not in data:
                 result["indices"].append({"name": "腾讯控股", "code": "00700", "market": "HK", "price": data.get("price"), "change": data.get("change")})
-        except: pass
+        except Exception as e2:
+            logger.warning(f"腾讯降级也失败: {e2}")
 
     return result
 
 
 @router.get("/{market}/list")
-async def get_stock_list(market: str, limit: int = Query(default=50, le=500)):
+async def get_stock_list(market: str, limit: int = Query(default=50, ge=1, le=500)):
     """获取股票列表"""
     scraper = scrapers.get(market)
     if not scraper:
@@ -86,9 +100,9 @@ async def get_stock_list(market: str, limit: int = Query(default=50, le=500)):
     if not hasattr(scraper, 'get_stock_list'):
         raise HTTPException(status_code=400, detail="Market does not support stock listing")
 
-    result = await scraper.get_stock_list()
+    result = await _safe_call(scraper, "get_stock_list")
     if isinstance(result, dict) and "error" in result:
-        raise HTTPException(status_code=500, detail=result["error"])
+        raise HTTPException(status_code=502, detail=result["error"])
     return {"market": market, "count": min(len(result), limit), "data": result[:limit]}
 
 
@@ -100,8 +114,8 @@ async def get_company(market: str, code: str):
     scraper = scrapers.get(market)
     if not scraper:
         raise HTTPException(status_code=400, detail="Unsupported market")
-    result = await scraper.get_company_info(code)
-    if "error" in result:
+    result = await _safe_call(scraper, "get_company_info", code)
+    if isinstance(result, dict) and "error" in result:
         raise HTTPException(status_code=404, detail=result["error"])
     return result
 
@@ -112,8 +126,8 @@ async def get_stock_price(market: str, code: str):
     scraper = scrapers.get(market)
     if not scraper:
         raise HTTPException(status_code=400, detail="Unsupported market")
-    result = await scraper.get_stock_price(code)
-    if "error" in result:
+    result = await _safe_call(scraper, "get_stock_price", code)
+    if isinstance(result, dict) and "error" in result:
         raise HTTPException(status_code=404, detail=result["error"])
     return result
 
@@ -124,7 +138,7 @@ async def get_financial_data(market: str, code: str):
     scraper = scrapers.get(market)
     if not scraper:
         raise HTTPException(status_code=400, detail="Unsupported market")
-    result = await scraper.get_financial_data(code)
+    result = await _safe_call(scraper, "get_financial_data", code)
     if isinstance(result, dict) and "error" in result:
         raise HTTPException(status_code=404, detail=result["error"])
     return result
@@ -145,9 +159,9 @@ async def get_historical_prices(
     if market == "US":
         period_map = {"daily": "1d", "weekly": "1wk", "monthly": "1mo"}
         yf_period = period_map.get(period, "1y")
-        result = await scraper.get_historical_prices(code, period=yf_period)
+        result = await _safe_call(scraper, "get_historical_prices", code, period=yf_period)
     else:
-        result = await scraper.get_historical_prices(code, period=period, days=days)
+        result = await _safe_call(scraper, "get_historical_prices", code, period=period, days=days)
 
     if isinstance(result, dict) and "error" in result:
         raise HTTPException(status_code=404, detail=result["error"])
