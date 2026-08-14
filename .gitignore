@@ -14,3 +14,7 @@ dist-desktop/
 venv/
 *.bak
 .pytest_cache/
+# 敏感数据与运行时缓存
+data/ai_key.txt
+data/market_cache.json
+data/*.log

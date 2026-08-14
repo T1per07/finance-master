@@ -4,6 +4,9 @@ A股全市场行情 API
 """
 import logging
 import asyncio
+import json
+import os
+import time
 import requests
 from fastapi import APIRouter, Query, HTTPException
 from typing import Optional
@@ -16,25 +19,70 @@ router = APIRouter()
 _stock_cache = {"data": None, "ts": 0}
 _cache_lock = asyncio.Lock()
 _load_task = None
-CACHE_TTL = 300  # 5分钟
+CACHE_TTL = 300  # 内存缓存5分钟
+DISK_CACHE_TTL = 3600  # 磁盘缓存1小时（akshare全量拉取要20秒+，避免频繁全量刷新）
+# 磁盘缓存放到项目根 data/ 目录（与数据库同级）
+from app.config import BASE_DIR
+DISK_CACHE_FILE = str(BASE_DIR / "data" / "market_cache.json")
 
 
-async def _get_cached_stocks():
-    """获取缓存的股票列表，过期则刷新。用锁+任务复用防并发加载。"""
+def _load_disk_cache():
+    """从磁盘加载缓存（快速启动，避免每次冷启动都等20秒）"""
+    try:
+        if not os.path.isfile(DISK_CACHE_FILE):
+            return None
+        with open(DISK_CACHE_FILE, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        ts = payload.get("ts", 0)
+        if time.time() - ts > DISK_CACHE_TTL:
+            return None
+        data = payload.get("data")
+        if isinstance(data, list) and data:
+            return data
+    except Exception as e:
+        logger.warning(f"加载磁盘缓存失败: {e}")
+    return None
+
+
+def _save_disk_cache(data):
+    """保存缓存到磁盘"""
+    try:
+        os.makedirs(os.path.dirname(DISK_CACHE_FILE), exist_ok=True)
+        with open(DISK_CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"ts": time.time(), "data": data}, f, ensure_ascii=False)
+    except Exception as e:
+        logger.warning(f"保存磁盘缓存失败: {e}")
+
+
+async def _get_cached_stocks(allow_stale: bool = True):
+    """
+    获取缓存的股票列表，过期则刷新。用锁+任务复用防并发加载。
+
+    allow_stale=True（默认）: 数据过期时立即返回旧数据，后台异步刷新——
+    用户永远不用等 akshare 的 20 秒+全量拉取，下次请求就是新数据。
+    """
     global _load_task
-    import time
     now = time.time()
+    # 内存缓存命中
     if _stock_cache["data"] is not None and (now - _stock_cache["ts"]) < CACHE_TTL:
         return _stock_cache["data"]
+    # 磁盘缓存命中（重启后也能秒开）
+    if _stock_cache["data"] is None:
+        disk = _load_disk_cache()
+        if disk:
+            _stock_cache["data"] = disk
+            _stock_cache["ts"] = now
+            logger.info(f"从磁盘缓存加载股票列表: {len(disk)} 只")
 
-    # 如果已有加载任务在进行中，等待它完成（复用原任务，不重复加载）
+    # 如果已有加载任务在进行中，等待它完成
     if _load_task is not None and not _load_task.done():
+        if allow_stale and _stock_cache["data"] is not None:
+            # 有旧数据可先返回，不阻塞用户
+            return _stock_cache["data"]
         try:
             await asyncio.wait_for(asyncio.shield(_load_task), timeout=60)
-            if _stock_cache["data"] is not None:
-                return _stock_cache["data"]
+            return _stock_cache["data"] or []
         except asyncio.TimeoutError:
-            logger.warning("等待股票列表加载超时")
             return _stock_cache["data"] or []
 
     async def _load():
@@ -43,16 +91,31 @@ async def _get_cached_stocks():
         if isinstance(stocks, list):
             _stock_cache["data"] = stocks
             _stock_cache["ts"] = time.time()
+            _save_disk_cache(stocks)
             logger.info(f"股票列表缓存已刷新: {len(stocks)} 只")
         return stocks
 
+    # 数据已过期：先返回旧数据，后台刷新（不阻塞用户）
+    if allow_stale and _stock_cache["data"] is not None:
+        async def _background_refresh():
+            async with _cache_lock:
+                _load_task = asyncio.ensure_future(_load())
+                try:
+                    await asyncio.wait_for(asyncio.shield(_load_task), timeout=90)
+                except asyncio.TimeoutError:
+                    logger.warning("后台刷新股票列表超时")
+                finally:
+                    _load_task = None
+        asyncio.create_task(_background_refresh())
+        return _stock_cache["data"]
+
+    # 完全没有缓存（冷启动首次请求）：必须等加载完成
     async with _cache_lock:
-        # 双重检查：锁内再次确认是否已有数据（并发等待后可能刚被刷新）
         if _stock_cache["data"] is not None and (time.time() - _stock_cache["ts"]) < CACHE_TTL:
             return _stock_cache["data"]
         _load_task = asyncio.ensure_future(_load())
         try:
-            result = await asyncio.wait_for(asyncio.shield(_load_task), timeout=60)
+            result = await asyncio.wait_for(asyncio.shield(_load_task), timeout=90)
             return result
         except asyncio.TimeoutError:
             logger.warning("股票列表加载超时")
